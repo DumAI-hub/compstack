@@ -6,7 +6,11 @@ const globalForPrisma = globalThis as {
 
 function getPrisma() {
   if (!globalForPrisma.prisma) {
-    globalForPrisma.prisma = new PrismaClient();
+    const options = process.env.DATABASE_URL
+      ? { datasources: { db: { url: process.env.DATABASE_URL } } }
+      : { log: [{ level: 'warn', emit: 'stdout' }] };
+
+    globalForPrisma.prisma = new PrismaClient(options as any);
   }
   return globalForPrisma.prisma;
 }
